@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LocalBee Thorrur - Village Grocery Delivery</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <style>
+    :root {
+      --primary: #15803d;
+      --primary-dark: #116630;
+      --pistha: #dcfce7;
+      --bg: #f6f8f7;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --accent: #facc15;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Telugu', sans-serif;
+      background: #e5e7eb;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg);
+      min-height: 100vh;
+      position: relative;
+      padding-bottom: 84px;
+      overflow-x: hidden;
+    }
+
+    .header-wrap {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 16px 36px;
+      position: relative;
+      -webkit-clip-path: url(#headerWaveClip);
+      clip-path: url(#headerWaveClip);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .delivery-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .delivery-time {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .location-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #ecfdf5;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lang-btn {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .profile-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .search-box {
+      margin-top: 12px;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .search-box input {
+      border: none;
+      outline: none;
+      width: 100%;
+      font-size: 14px;
+      color: var(--text);
+      font-family: inherit;
+      background: transparent;
+    }
+
+    .bees-strip {
+      margin: 4px 16px 12px;
+      background: linear-gradient(90deg, #fef9c3, #fef08a, #fef9c3);
+      border: 1px solid #fde047;
+      border-radius: 999px;
+      padding: 7px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 2px 6px rgba(250, 204, 21, 0.18);
+    }
+
+    .bee-icon {
+      font-size: 20px;
+      line-height: 1;
+      animation: floatBee 2.4s ease-in-out infinite;
+    }
+    .bee-icon:nth-child(2) { animation-delay: 0.3s; }
+    .bee-icon:nth-child(3) { animation-delay: 0.6s; }
+    .bee-icon:nth-child(4) { animation-delay: 0.9s; }
+
+    @keyframes floatBee {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+
+    .banner-slider, .cat-row, .shop-bar {
+      display: flex;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x;
+      will-change: scroll-position;
+      transform: translateZ(0);
+      scrollbar-width: none;
+    }
+    .banner-slider::-webkit-scrollbar,
+    .cat-row::-webkit-scrollbar,
+    .shop-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .banner-slider {
+      gap: 12px;
+      padding: 0 16px 14px;
+    }
+
+    .offer-banner-card {
+      flex: 0 0 85%;
+      height: 138px;
+      border-radius: 18px;
+      overflow: hidden;
+      position: relative;
+      background: #dcfce7;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+      cursor: pointer;
+    }
+
+    .offer-banner-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    .section-head {
+      padding: 6px 16px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .section-head h2 {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .section-link {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .cat-row {
+      gap: 10px;
+      padding: 0 16px 12px;
+    }
+
+    .cat-card {
+      flex: 0 0 calc(25% - 7.5px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      outline: none;
+    }
+
+    .cat-img-box {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 6px;
+      font-size: 30px;
+    }
+
+    .cat-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    .cat-name {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #1f2937;
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .shop-bar {
+      gap: 8px;
+      padding: 0 16px 12px;
+    }
+
+    .shop-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #ffffff;
+      color: #374151;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .shop-pill.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      padding: 4px 16px 16px;
+    }
+
+    .product-card {
+      background: #ffffff;
+      border: none;
+      border-radius: 16px;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+    }
+
+    .bb-img-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1.02;
+      background: #f3ede2;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .bb-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 16px;
+    }
+
+    .bb-img-wrap .bb-emoji {
+      font-size: 54px;
+      line-height: 1;
+    }
+
+    .bb-veg-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 16px;
+      height: 16px;
+      background: #ffffff;
+      border: 1.5px solid #15803d;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    .bb-veg-badge span {
+      width: 8px;
+      height: 8px;
+      background: #15803d;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .bb-wish-btn {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.85);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      z-index: 2;
+      cursor: pointer;
+    }
+
+    .bb-wish-btn svg {
+      width: 16px;
+      height: 16px;
+      fill: rgba(0, 0, 0, 0.52);
+    }
+
+    .bb-wish-btn.liked svg {
+      fill: #ef4444;
+    }
+
+    .bb-action-slot {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      z-index: 3;
+    }
+
+    .bb-plus-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #0c8346;
+      color: #ffffff;
+      border: none;
+      font-size: 24px;
+      font-weight: 500;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      box-shadow: 0 3px 10px rgba(12, 131, 70, 0.35);
+      cursor: pointer;
+    }
+
+    .qty-box {
+      display: inline-flex;
+      align-items: center;
+      background: #0c8346;
+      color: #fff;
+      border-radius: 999px;
+      height: 36px;
+      padding: 0 6px;
+      gap: 8px;
+      box-shadow: 0 3px 10px rgba(12, 131, 70, 0.35);
+    }
+
+    .qty-box button {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-weight: 700;
+      font-size: 18px;
+      width: 22px;
+      height: 28px;
+      cursor: pointer;
+    }
+
+    .qty-box span {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .bb-unit-pill {
+      width: 100%;
+      background: #f3f4f6;
+      color: #374151;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bb-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #111827;
+      line-height: 1.25;
+      margin-bottom: 2px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .bb-shop {
+      font-size: 11px;
+      color: #6b7280;
+      margin-bottom: 3px;
+    }
+
+    .bb-price {
+      font-size: 15px;
+      font-weight: 800;
+      color: #111827;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      background: #ffffff;
+      border-top: 1.5px solid #e5e7eb;
+      border-left: 1px solid #e5e7eb;
+      border-right: 1px solid #e5e7eb;
+      border-radius: 24px 24px 0 0;
+      overflow: hidden;
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
+      display: flex;
+      justify-content: space-around;
+      padding: 0 0 8px;
+      z-index: 50;
+    }
+
+    .nav-item {
+      background: transparent;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #3f4254;
+      cursor: pointer;
+      position: relative;
+      flex: 1;
+      padding-top: 10px;
+    }
+
+    .nav-item svg {
+      stroke: #3f4254;
+      fill: none;
+      stroke-width: 1.9;
+      width: 24px;
+      height: 24px;
+      margin-bottom: 2px;
+    }
+
+    .nav-item.active {
+      color: #006837;
+      font-weight: 800;
+    }
+
+    .nav-item.active svg {
+      fill: #006837;
+      stroke: #006837;
+    }
+
+    .nav-item.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 8%;
+      width: 84%;
+      height: 4.5px;
+      background: #006837;
+      border-radius: 0 0 3px 3px;
+    }
+
+    .cart-badge {
+      position: absolute;
+      top: 5px;
+      right: 22%;
+      background: #facc15;
+      color: #111827;
+      font-size: 11px;
+      font-weight: 800;
+      min-width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    }
+
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    .panel-card {
+      background: #fff;
+      margin: 12px 16px;
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .panel-card h3 {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #374151;
+      margin-bottom: 4px;
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      font-size: 13.5px;
+      font-family: inherit;
+    }
+
+    .url-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .url-save-btn {
+      background: #15803d;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .primary-btn {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 11px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .support-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .btn-call {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      padding: 10px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 13px;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .btn-wa {
+      background: #f0fdf4;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+      padding: 10px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 13px;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .modal-backdrop, .pd-modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.52);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+    .modal-backdrop.open, .pd-modal-bg.open { display: flex; }
+
+    .modal-sheet, .pd-sheet {
+      width: 100%;
+      max-width: 480px;
+      background: #fff;
+      border-radius: 24px 24px 0 0;
+      padding: 18px 18px 24px;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .pd-img-box {
+      position: relative;
+      width: 100%;
+      height: 220px;
+      background: #f3ede2;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .pd-img-box img { width: 100%; height: 100%; object-fit: cover; }
+    .pd-img-box .pd-emoji { font-size: 86px; }
+    .pd-close-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      border: none;
+      font-size: 18px;
+      font-weight: 700;
+      color: #111827;
+    }
+    .pd-badge-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .pd-fast-tag { background: #e6f4ef; color: #006837; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; }
+    .pd-title { font-size: 20px; font-weight: 800; color: #111827; margin-bottom: 4px; }
+    .pd-shop { font-size: 13px; font-weight: 600; color: #4b5563; margin-bottom: 12px; }
+    .pd-info-card {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: #374151;
+      line-height: 1.5;
+    }
+    .pd-bottom-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 10px; border-top: 1px solid #f3f4f6; }
+    .pd-add-btn { flex: 1; background: #0c8346; color: #ffffff; border: none; border-radius: 14px; padding: 13px 16px; font-size: 15px; font-weight: 800; cursor: pointer; }
+
+    .role-modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .role-modal-bg.open { display: flex; }
+    .role-box { background: #ffffff; width: 100%; max-width: 360px; border-radius: 20px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+    .role-title { font-size: 18px; font-weight: 800; color: #111827; margin-bottom: 4px; }
+    .role-sub { font-size: 13px; color: #6b7280; margin-bottom: 14px; }
+    .role-opt-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      border-radius: 14px;
+      border: 1.5px solid #e5e7eb;
+      background: #f9fafb;
+      font-size: 15px;
+      font-weight: 700;
+      color: #1f2937;
+      cursor: pointer;
+    }
+    .role-opt-btn.active-role { background: #e6f4ef; border-color: #006837; color: #006837; }
+    .role-pin-area { display: none; margin-top: 10px; padding-top: 12px; border-top: 1px solid #e5e7eb; }
+    .role-pin-input { width: 100%; padding: 11px 14px; font-size: 18px; letter-spacing: 6px; text-align: center; border: 1.5px solid #006837; border-radius: 12px; margin-bottom: 10px; outline: none; }
+    .role-submit-btn { width: 100%; padding: 12px; background: #006837; color: #fff; border: none; border-radius: 12px; font-size: 15px; font-weight: 800; }
+    .role-banner-bar {
+      display: none;
+      background: #e6f4ef;
+      border: 1px solid #006837;
+      color: #006837;
+      padding: 10px 14px;
+      border-radius: 14px;
+      margin: 12px 16px 0;
+      font-size: 13px;
+      font-weight: 700;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .cloud-status {
+      font-size: 11px;
+      font-weight: 700;
+      color: #15803d;
+      background: #dcfce7;
+      padding: 3px 9px;
+      border-radius: 999px;
+      display: inline-block;
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="header-wrap" id="mainHeader">
+      <div class="header-top">
+        <div class="delivery-info">
+          <div class="delivery-time" id="txtDeliveryTime">15 to 25 minutes ⚡</div>
+          <button class="location-btn" onclick="openLocationModal()">
+            <span>📍</span>
+            <span id="currentLocation">Thorrur Center (0.8 km)</span>
+            <span>▼</span>
+          </button>
+        </div>
+        <div class="header-actions">
+          <button class="lang-btn" onclick="toggleLanguage()" id="langToggleBtn">తెలుగు</button>
+          <button class="profile-btn" onclick="openRoleModal()" title="Admin / Shop Panel">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="8" r="4"></circle>
+              <path d="M4 20c1.8-4 14.2-4 16 0"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2.4" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+        </svg>
+        <input type="text" id="searchInput" placeholder="Search vegetables, kirana, milk..." oninput="renderProducts()" />
+      </div>
+    </header>
+
+    <svg width="0" height="0" style="position:absolute;">
+      <defs>
+        <clipPath id="headerWaveClip" clipPathUnits="objectBoundingBox">
+          <path d="M0,0 L1,0 L1,0.84 C0.72,1.0 0.30,0.76 0,0.90 Z"></path>
+        </clipPath>
+      </defs>
+    </svg>
+
+    <main id="view-home" class="view-section active">
+      <div class="bees-strip" aria-label="LocalBee">
+        <span class="bee-icon">🐝</span>
+        <span class="bee-icon">🐝</span>
+        <span class="bee-icon">🐝</span>
+        <span class="bee-icon">🐝</span>
+      </div>
+
+      <div class="banner-slider" id="bannerSlider"></div>
+
+      <div class="section-head">
+        <h2 id="txtShopByCat">Shop by Category</h2>
+        <button class="section-link" onclick="selectedCategory='all'; renderProducts();" id="txtAllItems">All Items →</button>
+      </div>
+      <div class="cat-row" id="catRow1"></div>
+      <div class="cat-row" id="catRow2"></div>
+
+      <div class="section-head">
+        <h2 id="txtFreshGroceries">Fresh Village Groceries</h2>
+        <span style="font-size:12px; font-weight:700; color:var(--primary);" id="itemCountLabel"></span>
+      </div>
+      <div class="shop-bar" id="shopBar"></div>
+
+      <div class="products-grid" id="productsGrid"></div>
+    </main>
+
+    <section id="view-categories" class="view-section">
+      <div class="panel-card">
+        <h3 id="txtAllCatsTitle">All 10 Categories</h3>
+        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:12px;" id="allCategoriesGrid"></div>
+      </div>
+    </section>
+
+    <section id="view-cart" class="view-section">
+      <div class="panel-card">
+        <h3 id="txtYourCart">Your Basket (Single-Shop Order)</h3>
+        <div id="cartItemsContainer"></div>
+        <div id="cartSummary" style="margin-top:12px; border-top:1px solid var(--border); padding-top:12px;"></div>
+      </div>
+    </section>
+
+    <section id="view-orders" class="view-section">
+      <div class="panel-card">
+        <h3 id="txtMyOrders">Live Order Tracking</h3>
+        <div id="ordersContainer"></div>
+      </div>
+    </section>
+
+    <section id="view-more" class="view-section">
+      <div id="activeRoleBar" class="role-banner-bar"></div>
+
+      <div class="panel-card">
+        <div class="cloud-status" id="cloudSyncBadge">☁️ Firebase Cloud Connected</div>
+        <h3>LocalBee Thorrur Support (3 KM Radius)</h3>
+        <p style="font-size:12.5px; color:var(--muted); margin-bottom:8px;">15–25 mins fast village delivery. Single-shop pickup per order.</p>
+        <div class="support-row">
+          <a href="tel:8639790413" class="btn-call">📞 Call Support</a>
+          <a href="https://wa.me/8639790413?text=Hello%20LocalBee%20Thorrur" target="_blank" class="btn-wa">💬 WhatsApp</a>
+        </div>
+      </div>
+
+      <div class="panel-card" id="adminHeaderCard">
+        <h3>🎨 Admin: Header Image Upload</h3>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">అప్‌లోడ్ చేసిన ఫోటో కస్టమర్లందరి యాప్‌లలో కనిపిస్తుంది.</p>
+        <div class="form-group">
+          <label>Choose Header Photo</label>
+          <input type="file" accept="image/*" onchange="uploadHeaderImage(event)" />
+          <div class="url-row">
+            <input type="url" id="headerImgUrlInput" placeholder="Or paste image link (https://...)" />
+            <button type="button" class="url-save-btn" onclick="saveHeaderUrl()">Set</button>
+          </div>
+        </div>
+        <button type="button" onclick="removeHeaderImage()" style="background:#f3f4f6; color:#374151; border:1px solid #d1d5db; padding:7px 12px; border-radius:8px; font-size:12px; font-weight:700; width:100%;">Reset to Plain Green Header</button>
+      </div>
+
+      <div class="panel-card" id="adminBannerCard">
+        <h3>🖼️ Admin: Offer Banner Image Upload</h3>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">బ్యానర్ ఫోటో అప్‌లోడ్ చేస్తే అందరి ఫోన్లలో లైవ్ అవుతుంది.</p>
+        <div class="form-group">
+          <label>Select Banner Slot</label>
+          <select id="bannerSlotSelect">
+            <option value="0">Banner 1 (Main)</option>
+            <option value="1">Banner 2</option>
+            <option value="2">Banner 3</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Choose Image from Phone</label>
+          <input type="file" accept="image/*" onchange="uploadBannerImage(event)" />
+          <div class="url-row">
+            <input type="url" id="bannerImgUrlInput" placeholder="Or paste banner link (https://...)" />
+            <button type="button" class="url-save-btn" onclick="saveBannerUrl()">Set</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card" id="adminCatCard">
+        <h3>🗂️ Admin: Category Photo Upload</h3>
+        <div class="form-group">
+          <label>Select Category (1–10)</label>
+          <select id="catSlotSelect"></select>
+        </div>
+        <div class="form-group">
+          <label>Choose Category Image</label>
+          <input type="file" accept="image/*" onchange="uploadCategoryImage(event)" />
+          <div class="url-row">
+            <input type="url" id="catImgUrlInput" placeholder="Or paste category image link..." />
+            <button type="button" class="url-save-btn" onclick="saveCategoryUrl()">Set</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card" id="adminProdCard">
+        <h3>➕ Admin / Shop: Add Product</h3>
+        <div class="form-group">
+          <label>Shop Name</label>
+          <select id="newProdShop">
+            <option value="Sri Laxmi Kirana">Sri Laxmi Kirana</option>
+            <option value="Thorrur Fresh Farm">Thorrur Fresh Farm</option>
+            <option value="Balaji Dairy & Bakery">Balaji Dairy & Bakery</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select id="newProdCat"></select>
+        </div>
+        <div class="form-group">
+          <label>Product Name (English)</label>
+          <input type="text" id="newProdEn" placeholder="e.g., Fresh Tomatoes" />
+        </div>
+        <div class="form-group">
+          <label>Product Name (తెలుగు)</label>
+          <input type="text" id="newProdTe" placeholder="ఉదా: తాజా టమాటాలు" />
+        </div>
+        <div class="form-group">
+          <label>Unit & Price (₹)</label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="newProdUnit" placeholder="1 kg / 500 ml" />
+            <input type="number" id="newProdPrice" placeholder="₹ Price" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Product Photo (Gallery లేదా Image Link)</label>
+          <input type="file" accept="image/*" id="newProdImgFile" />
+          <input type="url" id="newProdImgUrl" placeholder="Or paste product image link (https://...)" style="margin-top:6px;" />
+        </div>
+        <button class="primary-btn" onclick="addNewProduct()">Save Product to Cloud</button>
+      </div>
+
+      <div class="panel-card" id="adminDeliveryCard">
+        <h3>🛵 Admin & Delivery Control</h3>
+        <div id="adminOrdersList"></div>
+        <button id="btnResetDemo" onclick="resetDemoData()" style="margin-top:12px; background:#fee2e2; color:#b91c1c; border:none; padding:8px 12px; border-radius:8px; font-size:12px; font-weight:700; width:100%;">Reset Cloud Demo Data</button>
+      </div>
+    </section>
+
+    <nav class="bottom-nav">
+      <button class="nav-item active" id="nav-home" onclick="switchTab('home')">
+        <svg viewBox="0 0 24 24" fill-rule="evenodd"><path d="M12 3L3 10.2V20a1 1 0 001 1h16a1 1 0 001-1v-9.8L12 3zm0 11.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z"/></svg>
+        <span id="lblNavHome">Home</span>
+      </button>
+      <button class="nav-item" id="nav-categories" onclick="switchTab('categories')">
+        <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg>
+        <span id="lblNavCat">Categories</span>
+      </button>
+      <button class="nav-item" id="nav-cart" onclick="switchTab('cart')">
+        <svg viewBox="0 0 24 24"><path d="M2.5 4h2.8l2.2 10.5a1.5 1.5 0 001.5 1.2h8.5a1.5 1.5 0 001.4-1.1L21 7.5H6.2"/><circle cx="9.5" cy="19.5" r="1.5"/><circle cx="17.5" cy="19.5" r="1.5"/></svg>
+        <span id="lblNavCart">Cart</span>
+        <span class="cart-badge" id="cartBadge" style="display:none;">0</span>
+      </button>
+      <button class="nav-item" id="nav-orders" onclick="switchTab('orders')">
+        <svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+        <span id="lblNavOrders">Orders</span>
+      </button>
+      <button class="nav-item" id="nav-more" onclick="switchTab('more')">
+        <svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18.5" cy="12" r="2"/></svg>
+        <span id="lblNavMore">More</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="modal-backdrop" id="locationModal" onclick="if(event.target===this) closeLocationModal()">
+    <div class="modal-sheet">
+      <h3 style="margin-bottom:10px;">Select Thorrur Delivery Area (Within 3 KM)</h3>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button class="shop-pill" style="text-align:left; padding:12px;" onclick="setLocation('Thorrur Center (0.8 km)')">📍 Thorrur Center (0.8 km)</button>
+        <button class="shop-pill" style="text-align:left; padding:12px;" onclick="setLocation('Mahabubabad Road, Thorrur (1.4 km)')">📍 Mahabubabad Road, Thorrur (1.4 km)</button>
+        <button class="shop-pill" style="text-align:left; padding:12px;" onclick="setLocation('Warangal Road Junction (2.1 km)')">📍 Warangal Road Junction (2.1 km)</button>
+        <button class="shop-pill" style="text-align:left; padding:12px;" onclick="setLocation('Ambedkar Nagar, Thorrur (2.7 km)')">📍 Ambedkar Nagar, Thorrur (2.7 km)</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="pd-modal-bg" id="bbProdDetailModal" onclick="if(event.target===this) closeProdDetail()">
+    <div class="pd-sheet">
+      <div class="pd-img-box">
+        <div id="pdMediaContent"></div>
+        <button type="button" class="pd-close-btn" onclick="closeProdDetail()">✕</button>
+      </div>
+      <div class="pd-badge-row">
+        <span class="pd-fast-tag">⚡ 15–25 mins Delivery</span>
+        <span id="pdUnitBadge" style="background:#f3f4f6;color:#374151;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;"></span>
+      </div>
+      <div class="pd-title" id="pdTitleText"></div>
+      <div class="pd-shop" id="pdShopText"></div>
+      <div class="pd-info-card" id="pdDescText"></div>
+      <div class="pd-bottom-bar">
+        <div>
+          <div style="font-size:11px;color:#6b7280;font-weight:600;">Total Price</div>
+          <div style="font-size:20px;font-weight:800;color:#111827;" id="pdPriceText"></div>
+        </div>
+        <button type="button" class="pd-add-btn" id="pdAddCartBtn">+ Add to Cart</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="role-modal-bg" id="roleLoginModal">
+    <div class="role-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div class="role-title">Account & Login</div>
+        <button onclick="closeRoleModal()" style="border:none;background:none;font-size:20px;color:#6b7280;">✕</button>
+      </div>
+      <div class="role-sub">మీ రోల్ ఎంచుకుని లాగిన్ అవ్వండి</div>
+
+      <button class="role-opt-btn" id="btnRoleCustomer" onclick="selectRoleOption('customer')">
+        <span>🛒 Customer View</span><span>→</span>
+      </button>
+      <button class="role-opt-btn" id="btnRoleShop" onclick="selectRoleOption('shop')">
+        <span>🏪 Shop Owner Login</span><span>🔒</span>
+      </button>
+      <button class="role-opt-btn" id="btnRoleDelivery" onclick="selectRoleOption('delivery')">
+        <span>🛵 Delivery Partner Login</span><span>🔒</span>
+      </button>
+      <button class="role-opt-btn" id="btnRoleAdmin" onclick="selectRoleOption('admin')">
+        <span>👑 Admin Login</span><span>🔒</span>
+      </button>
+
+      <div class="role-pin-area" id="rolePinArea">
+        <div id="rolePinLabel" style="font-size:13px;font-weight:700;color:#006837;margin-bottom:6px;">Enter 4-Digit PIN:</div>
+        <input type="password" inputmode="numeric" maxlength="4" id="rolePinInput" class="role-pin-input" placeholder="••••">
+        <button class="role-submit-btn" onclick="verifyRolePin()">Login</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+var firebaseConfig = {
+      apiKey: "AIzaSyCeahbz8ncIDcO-aeDZ0G4ku0iyM6fN2-w",
+      authDomain: "localbee-2c86f.firebaseapp.com",
+      projectId: "localbee-2c86f",
+      storageBucket: "localbee-2c86f.firebasestorage.app",
+      messagingSenderId: "769950389673",
+      appId: "1:769950389673:web:6db4d704aab2b43c3a60b8"
+    };
+
+    var db = null;
+    try {
+      if (typeof firebase !== "undefined") {
+        firebase.initializeApp(firebaseConfig);
+        db = firebase.firestore();
+      }
+    } catch (err) {
+      console.error("Firebase init error:", err);
+    }
+
+    var lang = "en";
+    var selectedCategory = "all";
+    var selectedShop = "all";
+
+    function getStored(key, fallback) {
+      try {
+        var raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function compressImageFile(file, maxWidth, callback) {
+      var reader = new FileReader();
+      reader.onerror = function() {
+        alert("ఫోటో రీడ్ అవ్వలేదు. కింద ఉన్న Image Link బాక్స్‌లో లింక్ పేస్ట్ చేసి ప్రయత్నించండి.");
+      };
+      reader.onload = function(e) {
+        var img = new Image();
+        img.onerror = function() {
+          alert("ఈ ఇమేజ్ సపోర్ట్ అవ్వలేదు. వేరే ఫోటో ఎంచుకోండి.");
+        };
+        img.onload = function() {
+          var canvas = document.createElement("canvas");
+          var scale = Math.min(1, maxWidth / img.width);
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          var ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          callback(canvas.toDataURL("image/jpeg", 0.65));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function makeBannerSVG(bg1, bg2, badge, headline, sub) {
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="360" viewBox="0 0 800 360">' +
+        '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="' + bg1 + '"/><stop offset="100%" stop-color="' + bg2 + '"/></linearGradient></defs>' +
+        '<rect width="800" height="360" rx="32" fill="url(#g)"/>' +
+        '<circle cx="710" cy="70" r="130" fill="rgba(255,255,255,0.1)"/>' +
+        '<rect x="44" y="42" width="260" height="38" rx="19" fill="rgba(255,255,255,0.2)"/>' +
+        '<text x="64" y="67" fill="#ffffff" font-family="sans-serif" font-size="18" font-weight="bold">' + badge + '</text>' +
+        '<text x="44" y="155" fill="#ffffff" font-family="sans-serif" font-size="44" font-weight="bold">' + headline + '</text>' +
+        '<text x="44" y="215" fill="#ecfdf5" font-family="sans-serif" font-size="25">' + sub + '</text>' +
+      '</svg>';
+      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+    }
+
+    var defaultBanners = [
+      makeBannerSVG("#15803d", "#065f46", "FREE VILLAGE DELIVERY", "₹0 Delivery Above ₹149", "15–25 mins across Thorrur"),
+      makeBannerSVG("#d97706", "#b45309", "MORNING FRESH", "Farm Vegetables & Milk", "Direct from Thorrur local shops"),
+      makeBannerSVG("#0f766e", "#115e59", "MONTHLY KIRANA", "Best Village Wholesale Rates", "Single-shop fast doorstep delivery")
+    ];
+
+    var defaultCategories = [
+      { id: "veg", en: "Vegetables", te: "కూరగాయలు", icon: "🥦", bg: "#dcfce7", img: "" },
+      { id: "fruits", en: "Fruits", te: "పండ్లు", icon: "🍎", bg: "#fee2e2", img: "" },
+      { id: "kirana", en: "Kirana & Dal", te: "కిరాణా సామాగ్రి", icon: "🌾", bg: "#fef3c7", img: "" },
+      { id: "milk", en: "Milk & Curd", te: "పాలు & పెరుగు", icon: "🥛", bg: "#e0f2fe", img: "" },
+      { id: "oils", en: "Cooking Oils", te: "వంట నూనెలు", icon: "🌻", bg: "#fef9c3", img: "" },
+      { id: "bakery", en: "Bakery & Eggs", te: "బేకరీ & గుడ్లు", icon: "🥚", bg: "#ffedd5", img: "" },
+      { id: "spices", en: "Masala & Spices", te: "మసాలా దినుసులు", icon: "🌶️", bg: "#ffe4e6", img: "" },
+      { id: "snacks", en: "Snacks & Tea", te: "స్నాక్స్ & టీ", icon: "☕", bg: "#f3e8ff", img: "" },
+      { id: "care", en: "Personal Care", te: "పర్సనల్ కేర్", icon: "🧼", bg: "#ccfbf1", img: "" },
+      { id: "home", en: "Home Needs", te: "ఇంటి అవసరాలు", icon: "🧹", bg: "#e2e8f0", img: "" }
+    ];
+
+    var defaultProducts = [
+      { id: 1, cat: "veg", shop: "Thorrur Fresh Farm", en: "Fresh Tomatoes", te: "తాజా టమాటాలు", unit: "1 kg", price: 32, tag: "FARM FRESH", icon: "🍅", img: "" },
+      { id: 2, cat: "veg", shop: "Thorrur Fresh Farm", en: "Red Onions", te: "ఉల్లిపాయలు", unit: "1 kg", price: 38, tag: "DAILY NEED", icon: "🧅", img: "" },
+      { id: 3, cat: "milk", shop: "Balaji Dairy & Bakery", en: "Full Cream Milk", te: "చిక్కటి పాలు", unit: "500 ml", price: 34, tag: "MORNING FRESH", icon: "🥛", img: "" },
+      { id: 4, cat: "kirana", shop: "Sri Laxmi Kirana", en: "Sona Masoori Rice", te: "సోనా మసూరి బియ్యం", unit: "5 kg", price: 285, tag: "BESTSELLER", icon: "🍚", img: "" },
+      { id: 5, cat: "oils", shop: "Sri Laxmi Kirana", en: "Sunflower Oil", te: "సన్‌ఫ్లవర్ ఆయిల్", unit: "1 L", price: 135, tag: "KIRANA", icon: "🌻", img: "" },
+      { id: 6, cat: "bakery", shop: "Balaji Dairy & Bakery", en: "Farm Eggs (Pack of 6)", te: "కోడి గుడ్లు (6)", unit: "6 pcs", price: 42, tag: "FRESH", icon: "🥚", img: "" },
+      { id: 7, cat: "fruits", shop: "Thorrur Fresh Farm", en: "Fresh Bananas", te: "అరటిపండ్లు", unit: "1 dozen", price: 50, tag: "FARM FRESH", icon: "🍌", img: "" },
+      { id: 8, cat: "spices", shop: "Sri Laxmi Kirana", en: "Guntur Chilli Powder", te: "కారం పొడి", unit: "250 g", price: 85, tag: "PURE", icon: "🌶️", img: "" }
+    ];
+
+    var banners = getStored("lb_banners", defaultBanners);
+    var categories = getStored("lb_categories", defaultCategories);
+    var products = getStored("lb_products", defaultProducts);
+    var cart = getStored("lb_cart", []);
+    var orders = getStored("lb_orders", []);
+    var headerBg = "";
+    try { headerBg = localStorage.getItem("lb_header_bg") || ""; } catch (e) {}
+
+    function saveLocalCache() {
+      try {
+        localStorage.setItem("lb_banners", JSON.stringify(banners));
+        localStorage.setItem("lb_categories", JSON.stringify(categories));
+        localStorage.setItem("lb_products", JSON.stringify(products));
+        localStorage.setItem("lb_cart", JSON.stringify(cart));
+        localStorage.setItem("lb_orders", JSON.stringify(orders));
+        localStorage.setItem("lb_header_bg", headerBg);
+      } catch (e) {}
+    }
+
+    function syncStoreToCloud(successMsg) {
+      saveLocalCache();
+      if (!db) {
+        if (successMsg) alert(successMsg + " (Local only)");
+        return;
+      }
+      db.collection("localbee_app").doc("store_data").set({
+        headerBg: headerBg,
+        banners: banners,
+        categories: categories,
+        products: products,
+        updatedAt: Date.now()
+      }).then(function() {
+        if (successMsg) alert(successMsg + " (అందరి ఫోన్లలో లైవ్ అయ్యింది!)");
+      }).catch(function(err) {
+        console.error("Firestore save error:", err);
+        alert("Firebase సేవ్ ఎర్రర్! దయచేసి Firebase Console -> Firestore -> Rules లో allow read, write: if true; ఆన్ చేయండి.");
+      });
+    }
+
+    function syncOrdersToCloud() {
+      saveLocalCache();
+      if (!db) return;
+      db.collection("localbee_app").doc("orders_data").set({
+        orders: orders,
+        updatedAt: Date.now()
+      }).catch(function(err) {
+        console.error("Orders sync error:", err);
+      });
+    }
+
+    function startCloudListeners() {
+      if (!db) return;
+      db.collection("localbee_app").doc("store_data").onSnapshot(function(doc) {
+        var badge = document.getElementById("cloudSyncBadge");
+        if (badge) badge.innerText = "☁️ Firebase Live Sync Active";
+        if (doc.exists) {
+          var data = doc.data();
+          if (typeof data.headerBg === "string") headerBg = data.headerBg;
+          if (Array.isArray(data.banners) && data.banners.length) banners = data.banners;
+          if (Array.isArray(data.categories) && data.categories.length) categories = data.categories;
+          if (Array.isArray(data.products) && data.products.length) products = data.products;
+          saveLocalCache();
+          renderAll();
+        } else {
+          syncStoreToCloud("");
+        }
+      }, function(err) {
+        var badge = document.getElementById("cloudSyncBadge");
+        if (badge) badge.innerText = "⚠️ Check Firestore Rules";
+      });
+
+      db.collection("localbee_app").doc("orders_data").onSnapshot(function(doc) {
+        if (doc.exists && Array.isArray(doc.data().orders)) {
+          orders = doc.data().orders;
+          saveLocalCache();
+          renderOrders();
+        }
+      });
+    }
+
+    function toggleLanguage() {
+      lang = lang === "en" ? "te" : "en";
+      document.getElementById("langToggleBtn").innerText = lang === "en" ? "తెలుగు" : "English";
+      document.getElementById("txtDeliveryTime").innerText = lang === "en" ? "15 to 25 minutes ⚡" : "15 నుండి 25 నిమిషాల్లో ⚡";
+      document.getElementById("searchInput").placeholder = lang === "en" ? "Search vegetables, kirana, milk..." : "కూరగాయలు, కిరాణా, పాలు వెతకండి...";
+      document.getElementById("txtShopByCat").innerText = lang === "en" ? "Shop by Category" : "విభాగాల వారీగా కొనండి";
+      document.getElementById("txtAllItems").innerText = lang === "en" ? "All Items →" : "అన్ని వస్తువులు →";
+      document.getElementById("txtFreshGroceries").innerText = lang === "en" ? "Fresh Village Groceries" : "తాజా కిరాణా & కూరగాయలు";
+      document.getElementById("lblNavHome").innerText = lang === "en" ? "Home" : "హోమ్";
+      document.getElementById("lblNavCat").innerText = lang === "en" ? "Categories" : "విభాగాలు";
+      document.getElementById("lblNavCart").innerText = lang === "en" ? "Cart" : "బుట్ట";
+      document.getElementById("lblNavOrders").innerText = lang === "en" ? "Orders" : "ఆర్డర్లు";
+      document.getElementById("lblNavMore").innerText = lang === "en" ? "More" : "మరిన్ని";
+      renderAll();
+    }
+
+    function renderBanners() {
+      var slider = document.getElementById("bannerSlider");
+      if (!slider) return;
+      slider.innerHTML = "";
+      banners.forEach(function(src, idx) {
+        var fallback = defaultBanners[idx] || defaultBanners[0];
+        var card = document.createElement("div");
+        card.className = "offer-banner-card";
+        var img = document.createElement("img");
+        img.src = src || fallback;
+        img.alt = "Offer Banner";
+        img.onerror = function() { this.src = fallback; };
+        card.appendChild(img);
+        slider.appendChild(card);
+      });
+    }
+
+    function renderCategories() {
+      var row1 = document.getElementById("catRow1");
+      var row2 = document.getElementById("catRow2");
+      var allGrid = document.getElementById("allCategoriesGrid");
+      if (!row1 || !row2) return;
+
+      function makeCard(c) {
+        var media = c.img ? '<img src="' + c.img + '" alt="' + c.en + '"/>' : c.icon;
+        return '<button class="cat-card" onclick="selectCategory(\'' + c.id + '\')">' +
+          '<div class="cat-img-box" style="background:' + c.bg + ';">' + media + '</div>' +
+          '<span class="cat-name">' + (lang === "en" ? c.en : c.te) + '</span>' +
+        '</button>';
+      }
+
+      row1.innerHTML = categories.slice(0, 5).map(makeCard).join("");
+      row2.innerHTML = categories.slice(5, 10).map(makeCard).join("");
+      if (allGrid) {
+        allGrid.innerHTML = categories.map(function(c) {
+          var media = c.img ? '<img src="' + c.img + '" alt="' + c.en + '"/>' : c.icon;
+          return '<button class="cat-card" style="width:100%;" onclick="selectCategory(\'' + c.id + '\'); switchTab(\'home\');">' +
+            '<div class="cat-img-box" style="background:' + c.bg + ';">' + media + '</div>' +
+            '<span class="cat-name">' + (lang === "en" ? c.en : c.te) + '</span>' +
+          '</button>';
+        }).join("");
+      }
+
+      var catOptions = categories.map(function(c) {
+        return '<option value="' + c.id + '">' + c.en + ' (' + c.te + ')</option>';
+      }).join("");
+      document.getElementById("catSlotSelect").innerHTML = catOptions;
+      document.getElementById("newProdCat").innerHTML = catOptions;
+    }
+
+    function selectCategory(id) {
+      selectedCategory = selectedCategory === id ? "all" : id;
+      renderProducts();
+    }
+
+    function renderShops() {
+      var shopBar = document.getElementById("shopBar");
+      if (!shopBar) return;
+      var shops = ["all"];
+      products.forEach(function(p) {
+        if (shops.indexOf(p.shop) === -1) shops.push(p.shop);
+      });
+      shopBar.innerHTML = shops.map(function(s) {
+        var label = s === "all" ? (lang === "en" ? "All Shops" : "అన్ని షాపులు") : "🏪 " + s;
+        return '<button class="shop-pill ' + (selectedShop === s ? "active" : "") + '" onclick="selectedShop=\'' + s + '\'; renderShops(); renderProducts();">' + label + '</button>';
+      }).join("");
+    }
+
+    function renderProducts() {
+      var grid = document.getElementById("productsGrid");
+      if (!grid) return;
+      var q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      var filtered = products.filter(function(p) {
+        var matchCat = selectedCategory === "all" || p.cat === selectedCategory;
+        var matchShop = selectedShop === "all" || p.shop === selectedShop;
+        var matchQ = !q || p.en.toLowerCase().indexOf(q) !== -1 || p.te.indexOf(q) !== -1 || p.shop.toLowerCase().indexOf(q) !== -1;
+        return matchCat && matchShop && matchQ;
+      });
+
+      document.getElementById("itemCountLabel").innerText = filtered.length + " Items";
+      grid.innerHTML = filtered.map(function(p) {
+        var inCart = cart.find(function(c) { return c.id === p.id; });
+        var media = p.img ? '<img src="' + p.img + '" alt="' + p.en + '"/>' : '<span class="bb-emoji">' + p.icon + '</span>';
+        var actionBtn = inCart
+          ? '<div class="qty-box"><button onclick="updateQty(' + p.id + ', -1)">−</button><span>' + inCart.qty + '</span><button onclick="updateQty(' + p.id + ', 1)">+</button></div>'
+          : '<button class="bb-plus-btn" onclick="addToCart(' + p.id + ')">+</button>';
+
+        return '<div class="product-card" onclick="openProdDetailById(' + p.id + ', event)">' +
+          '<div class="bb-img-wrap">' + media +
+            '<div class="bb-veg-badge"><span></span></div>' +
+            '<button type="button" class="bb-wish-btn" onclick="event.stopPropagation(); this.classList.toggle(\'liked\')">' +
+              '<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>' +
+            '</button>' +
+            '<div class="bb-action-slot" onclick="event.stopPropagation()">' + actionBtn + '</div>' +
+          '</div>' +
+          '<div class="bb-unit-pill">' + p.unit + ' ▾</div>' +
+          '<div class="bb-title">' + (lang === "en" ? p.en : p.te) + '</div>' +
+          '<div class="bb-shop">🏪 ' + p.shop + '</div>' +
+          '<div class="bb-price">₹' + p.price + '</div>' +
+        '</div>';
+      }).join("");
+    }
+
+    function openProdDetailById(id, e) {
+      if (e && (e.target.closest(".bb-action-slot") || e.target.closest(".bb-wish-btn"))) return;
+      var p = products.find(function(item) { return item.id === id; });
+      if (!p) return;
+
+      document.getElementById("pdMediaContent").innerHTML = p.img ? '<img src="' + p.img + '" alt="' + p.en + '">' : '<span class="pd-emoji">' + p.icon + '</span>';
+      document.getElementById("pdTitleText").textContent = p.en + " (" + p.te + ")";
+      document.getElementById("pdUnitBadge").textContent = p.unit;
+      document.getElementById("pdShopText").textContent = "🏪 " + p.shop;
+      document.getElementById("pdPriceText").textContent = "₹" + p.price;
+      document.getElementById("pdDescText").innerHTML =
+        "<strong>Product Details:</strong> Freshly packed quality item from <strong>" + p.shop + "</strong> • " + p.tag + ".<br>" +
+        "• Pack Size: <strong>" + p.unit + "</strong><br>" +
+        "• Single-shop direct pickup & fast delivery in Thorrur (3 KM radius).";
+
+      var addBtn = document.getElementById("pdAddCartBtn");
+      var inCart = cart.find(function(c) { return c.id === id; });
+      addBtn.textContent = inCart ? "+ Add More to Cart" : "+ Add to Cart";
+      addBtn.onclick = function() {
+        addToCart(id);
+        addBtn.textContent = "✓ Added to Cart";
+        setTimeout(closeProdDetail, 300);
+      };
+      document.getElementById("bbProdDetailModal").classList.add("open");
+    }
+
+    function closeProdDetail() {
+      document.getElementById("bbProdDetailModal").classList.remove("open");
+    }
+
+    function addToCart(id) {
+      var prod = products.find(function(p) { return p.id === id; });
+      if (!prod) return;
+      if (cart.length > 0 && cart[0].shop !== prod.shop) {
+        if (!confirm('Your basket has items from "' + cart[0].shop + '". Single-shop rule: Clear basket and add from "' + prod.shop + '"?')) return;
+        cart = [];
+      }
+      var existing = cart.find(function(c) { return c.id === id; });
+      if (existing) existing.qty += 1;
+      else cart.push({ id: prod.id, cat: prod.cat, shop: prod.shop, en: prod.en, te: prod.te, unit: prod.unit, price: prod.price, qty: 1 });
+      saveLocalCache();
+      updateCartBadge();
+      renderProducts();
+    }
+
+    function updateQty(id, delta) {
+      var idx = cart.findIndex(function(c) { return c.id === id; });
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      saveLocalCache();
+      updateCartBadge();
+      renderProducts();
+      renderCart();
+    }
+
+    function updateCartBadge() {
+      var totalQty = cart.reduce(function(s, i) { return s + i.qty; }, 0);
+      var badge = document.getElementById("cartBadge");
+      badge.style.display = totalQty > 0 ? "flex" : "none";
+      badge.innerText = totalQty;
+    }
+
+    function renderCart() {
+      var box = document.getElementById("cartItemsContainer");
+      var sum = document.getElementById("cartSummary");
+      if (cart.length === 0) {
+        box.innerHTML = '<p style="color:var(--muted); font-size:13.5px;">Your basket is empty. Add fresh village groceries!</p>';
+        sum.innerHTML = "";
+        return;
+      }
+      var subtotal = cart.reduce(function(s, i) { return s + i.price * i.qty; }, 0);
+      var deliveryFee = subtotal >= 149 ? 0 : 15;
+      var total = subtotal + deliveryFee;
+
+      box.innerHTML = '<div style="font-size:12px; font-weight:700; color:var(--primary); margin-bottom:8px;">🏪 Shop: ' + cart[0].shop + '</div>' +
+        cart.map(function(item) {
+          return '<div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #f3f4f6;">' +
+            '<div><div style="font-size:13.5px; font-weight:700;">' + (lang === "en" ? item.en : item.te) + '</div>' +
+            '<div style="font-size:12px; color:var(--muted);">₹' + item.price + ' × ' + item.qty + '</div></div>' +
+            '<div class="qty-box"><button onclick="updateQty(' + item.id + ', -1)">−</button><span>' + item.qty + '</span><button onclick="updateQty(' + item.id + ', 1)">+</button></div>' +
+          '</div>';
+        }).join("");
+
+      sum.innerHTML =
+        '<div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px;"><span>Item Total</span><span>₹' + subtotal + '</span></div>' +
+        '<div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:8px; color:var(--primary);"><span>Delivery Fee</span><span>' + (deliveryFee === 0 ? "FREE (₹0)" : "₹" + deliveryFee) + '</span></div>' +
+        '<div style="display:flex; justify-content:space-between; font-size:16px; font-weight:800; margin-bottom:12px;"><span>To Pay (COD / UPI)</span><span>₹' + total + '</span></div>' +
+        '<button class="primary-btn" onclick="placeOrder(' + total + ')">Place Order • 15–25 mins</button>';
+    }
+
+    function placeOrder(total) {
+      var order = {
+        id: "LB" + Math.floor(1000 + Math.random() * 9000),
+        shop: cart[0].shop,
+        location: document.getElementById("currentLocation").innerText,
+        items: cart.slice(),
+        total: total,
+        status: "Order Placed",
+        rating: 0,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      };
+      orders.unshift(order);
+      cart = [];
+      syncOrdersToCloud();
+      updateCartBadge();
+      renderProducts();
+      switchTab("orders");
+    }
+
+    function renderOrders() {
+      var box = document.getElementById("ordersContainer");
+      var adminBox = document.getElementById("adminOrdersList");
+      if (orders.length === 0) {
+        box.innerHTML = '<p style="color:var(--muted); font-size:13.5px;">No orders yet.</p>';
+        adminBox.innerHTML = '<p style="color:var(--muted); font-size:12px;">No active orders to manage.</p>';
+        return;
+      }
+      box.innerHTML = orders.map(function(o, idx) {
+        var starsHtml = o.status === "Delivered"
+          ? '<div style="margin-top:8px; font-size:12px; font-weight:700;">Rate Delivery: ' +
+            [1,2,3,4,5].map(function(st) { return '<span style="cursor:pointer; font-size:16px;" onclick="rateOrder(' + idx + ', ' + st + ')">' + (st <= o.rating ? "⭐" : "☆") + '</span>'; }).join("") + '</div>'
+          : "";
+        return '<div style="border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;">' +
+          '<div style="display:flex; justify-content:space-between; font-weight:800; font-size:13.5px;"><span>#' + o.id + ' • ' + o.shop + '</span><span style="color:var(--primary);">₹' + o.total + '</span></div>' +
+          '<div style="font-size:12px; color:var(--muted); margin:4px 0;">📍 ' + o.location + ' • ' + o.time + '</div>' +
+          '<div style="display:inline-block; background:#dcfce7; color:#166534; font-weight:800; font-size:11.5px; padding:4px 10px; border-radius:999px; margin-top:4px;">🛵 ' + o.status + '</div>' +
+          starsHtml + '</div>';
+      }).join("");
+
+      adminBox.innerHTML = orders.map(function(o, idx) {
+        var opts = ["Order Placed", "Shop Packing", "Out for Delivery", "Delivered"].map(function(st) {
+          return '<option value="' + st + '" ' + (o.status === st ? "selected" : "") + '>' + st + '</option>';
+        }).join("");
+        return '<div style="border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:8px; font-size:12.5px;">' +
+          '<strong>#' + o.id + '</strong> (' + o.shop + ') - ₹' + o.total +
+          '<select style="margin-top:6px; width:100%; padding:6px; border-radius:8px;" onchange="updateOrderStatus(' + idx + ', this.value)">' + opts + '</select></div>';
+      }).join("");
+    }
+
+    function updateOrderStatus(idx, status) {
+      orders[idx].status = status;
+      syncOrdersToCloud();
+      renderOrders();
+    }
+
+    function rateOrder(idx, stars) {
+      orders[idx].rating = stars;
+      syncOrdersToCloud();
+      renderOrders();
+    }
+
+    function uploadHeaderImage(e) {
+      var file = e.target.files[0];
+      if (!file) return;
+      compressImageFile(file, 480, function(dataUrl) {
+        headerBg = dataUrl;
+        applyHeaderBg();
+        syncStoreToCloud("Header image updated!");
+      });
+    }
+
+    function saveHeaderUrl() {
+      var url = document.getElementById("headerImgUrlInput").value.trim();
+      if (!url) return alert("దయచేసి ఇమేజ్ లింక్ పేస్ట్ చేయండి.");
+      headerBg = url;
+      applyHeaderBg();
+      syncStoreToCloud("Header link saved!");
+    }
+
+    function removeHeaderImage() {
+      headerBg = "";
+      applyHeaderBg();
+      syncStoreToCloud("Header reset to green!");
+    }
+
+    function uploadBannerImage(e) {
+      var file = e.target.files[0];
+      if (!file) return;
+      var slot = parseInt(document.getElementById("bannerSlotSelect").value, 10);
+      compressImageFile(file, 480, function(dataUrl) {
+        banners[slot] = dataUrl;
+        renderBanners();
+        syncStoreToCloud("Banner image updated!");
+      });
+    }
+
+    function saveBannerUrl() {
+      var url = document.getElementById("bannerImgUrlInput").value.trim();
+      if (!url) return alert("దయచేసి బ్యానర్ లింక్ పేస్ట్ చేయండి.");
+      var slot = parseInt(document.getElementById("bannerSlotSelect").value, 10);
+      banners[slot] = url;
+      renderBanners();
+      document.getElementById("bannerImgUrlInput").value = "";
+      syncStoreToCloud("Banner link saved!");
+    }
+
+    function uploadCategoryImage(e) {
+      var file = e.target.files[0];
+      if (!file) return;
+      var catId = document.getElementById("catSlotSelect").value;
+      compressImageFile(file, 240, function(dataUrl) {
+        var cat = categories.find(function(c) { return c.id === catId; });
+        if (cat) cat.img = dataUrl;
+        renderCategories();
+        syncStoreToCloud("Category image updated!");
+      });
+    }
+
+    function saveCategoryUrl() {
+      var url = document.getElementById("catImgUrlInput").value.trim();
+      if (!url) return alert("దయచేసి కేటగిరీ లింక్ పేస్ట్ చేయండి.");
+      var catId = document.getElementById("catSlotSelect").value;
+      var cat = categories.find(function(c) { return c.id === catId; });
+      if (cat) cat.img = url;
+      renderCategories();
+      document.getElementById("catImgUrlInput").value = "";
+      syncStoreToCloud("Category link saved!");
+    }
+
+    function addNewProduct() {
+      var shop = document.getElementById("newProdShop").value;
+      var cat = document.getElementById("newProdCat").value;
+      var en = document.getElementById("newProdEn").value.trim();
+      var te = document.getElementById("newProdTe").value.trim() || en;
+      var unit = document.getElementById("newProdUnit").value.trim() || "1 pc";
+      var price = parseInt(document.getElementById("newProdPrice").value, 10);
+      var fileInput = document.getElementById("newProdImgFile");
+      var urlInput = document.getElementById("newProdImgUrl").value.trim();
+
+      if (!en || !price) return alert("Please enter product name and price.");
+
+      function finishAdd(imgData) {
+        products.unshift({ id: Date.now(), cat: cat, shop: shop, en: en, te: te, unit: unit, price: price, tag: "NEW", icon: "🛍️", img: imgData || "" });
+        renderShops();
+        renderProducts();
+        document.getElementById("newProdEn").value = "";
+        document.getElementById("newProdTe").value = "";
+        document.getElementById("newProdUnit").value = "";
+        document.getElementById("newProdPrice").value = "";
+        document.getElementById("newProdImgUrl").value = "";
+        syncStoreToCloud("Product added!");
+      }
+
+      if (fileInput.files && fileInput.files[0]) {
+        compressImageFile(fileInput.files[0], 320, finishAdd);
+      } else {
+        finishAdd(urlInput);
+      }
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".view-section").forEach(function(el) { el.classList.remove("active"); });
+      document.querySelectorAll(".nav-item").forEach(function(el) { el.classList.remove("active"); });
+      document.getElementById("view-" + tab).classList.add("active");
+      document.getElementById("nav-" + tab).classList.add("active");
+      if (tab === "cart") renderCart();
+      if (tab === "orders" || tab === "more") renderOrders();
+    }
+
+    function openLocationModal() { document.getElementById("locationModal").classList.add("open"); }
+    function closeLocationModal() { document.getElementById("locationModal").classList.remove("open"); }
+    function setLocation(loc) { document.getElementById("currentLocation").innerText = loc; closeLocationModal(); }
+
+    function resetDemoData() {
+      headerBg = "";
+      banners = defaultBanners.slice();
+      categories = JSON.parse(JSON.stringify(defaultCategories));
+      products = JSON.parse(JSON.stringify(defaultProducts));
+      orders = [];
+      try { localStorage.clear(); } catch (e) {}
+      syncStoreToCloud("Demo data reset!");
+      syncOrdersToCloud();
+      renderAll();
+    }
+
+    function applyHeaderBg() {
+      var hdr = document.getElementById("mainHeader");
+      if (!hdr) return;
+      if (headerBg) {
+        hdr.style.background = "url('" + headerBg + "') center/cover no-repeat";
+        hdr.style.minHeight = "195px";
+        hdr.style.textShadow = "0 1px 5px rgba(0, 0, 0, 0.8)";
+      } else {
+        hdr.style.background = "var(--primary)";
+        hdr.style.minHeight = "auto";
+        hdr.style.textShadow = "none";
+      }
+    }
+
+    var ROLE_PINS = { shop: "1111", delivery: "2222", admin: "9999" };
+    var pendingRole = "customer";
+    var currentRole = "customer";
+    try { currentRole = localStorage.getItem("localbee_role") || "customer"; } catch (e) {}
+
+    function applyRoleUI(role) {
+      currentRole = role;
+      try { localStorage.setItem("localbee_role", role); } catch (e) {}
+      document.getElementById("adminHeaderCard").style.display = (role === "admin") ? "" : "none";
+      document.getElementById("adminBannerCard").style.display = (role === "admin") ? "" : "none";
+      document.getElementById("adminCatCard").style.display = (role === "admin") ? "" : "none";
+      document.getElementById("adminProdCard").style.display = (role === "admin" || role === "shop") ? "" : "none";
+      document.getElementById("adminDeliveryCard").style.display = (role === "admin" || role === "delivery") ? "" : "none";
+      document.getElementById("btnResetDemo").style.display = (role === "admin") ? "" : "none";
+
+      ["Customer", "Shop", "Delivery", "Admin"].forEach(function(r) {
+        var btn = document.getElementById("btnRole" + r);
+        if (btn) btn.classList.toggle("active-role", r.toLowerCase() === role);
+      });
+
+      var bar = document.getElementById("activeRoleBar");
+      if (role === "customer") {
+        bar.style.display = "none";
+      } else {
+        var names = { shop: "🏪 Shop Owner Mode", delivery: "🛵 Delivery Partner Mode", admin: "👑 Admin Mode" };
+        bar.style.display = "flex";
+        bar.innerHTML = '<span>' + names[role] + '</span><button onclick="selectRoleOption(\'customer\')" style="background:#006837;color:#fff;border:none;padding:5px 10px;border-radius:8px;font-size:12px;font-weight:700;">Logout</button>';
+      }
+    }
+
+    function openRoleModal() {
+      document.getElementById("rolePinArea").style.display = "none";
+      document.getElementById("rolePinInput").value = "";
+      document.getElementById("roleLoginModal").classList.add("open");
+    }
+
+    function closeRoleModal() {
+      document.getElementById("roleLoginModal").classList.remove("open");
+    }
+
+    function selectRoleOption(role) {
+      if (role === "customer") { applyRoleUI("customer"); closeRoleModal(); return; }
+      pendingRole = role;
+      var labels = { shop: "Shop Owner PIN ఎంటర్ చేయండి:", delivery: "Delivery Partner PIN ఎంటర్ చేయండి:", admin: "Admin PIN ఎంటర్ చేయండి:" };
+      document.getElementById("rolePinLabel").innerText = labels[role];
+      document.getElementById("rolePinArea").style.display = "block";
+      document.getElementById("rolePinInput").value = "";
+      document.getElementById("rolePinInput").focus();
+    }
+
+    function verifyRolePin() {
+      var entered = document.getElementById("rolePinInput").value.trim();
+      if (entered === ROLE_PINS[pendingRole]) {
+        applyRoleUI(pendingRole);
+        closeRoleModal();
+        switchTab("more");
+      } else {
+        alert("తప్పు PIN! మళ్ళీ ప్రయత్నించండి.");
+      }
+    }
+
+    function renderAll() {
+      applyHeaderBg();
+      renderBanners();
+      renderCategories();
+      renderShops();
+      renderProducts();
+      updateCartBadge();
+      renderOrders();
+      applyRoleUI(currentRole);
+    }
+
+    renderAll();
+    startCloudListeners();
+  </script>
+</body>
+</html>
